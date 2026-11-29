@@ -91,6 +91,8 @@ brew "node_exporter"
 brew "openai-whisper"
 # Provides a software solution to manage, store, and distribute sensitive data
 brew "openbao"
+# Spec-driven development workflow for AI coding assistants
+brew "openspec"
 # Drop-in replacement for Terraform. Infrastructure as Code Tool
 brew "opentofu"
 # OCI Registry As Storage

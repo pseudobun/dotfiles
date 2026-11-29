@@ -246,6 +246,8 @@ brew "ripgrep"
 brew "opencode"
 # Tools and libraries for smart cards
 brew "opensc"
+# Spec-driven development workflow for AI coding assistants
+brew "openspec"
 # Drop-in replacement for Terraform. Infrastructure as Code Tool
 brew "opentofu"
 # SSL/TLS VPN implementing OSI layer 2 or 3 secure network extension
