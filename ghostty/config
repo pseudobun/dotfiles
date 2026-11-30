@@ -34,6 +34,7 @@ font-feature = -dlig
 # Quake terminal at the bottom (cmd+shift+=)
 quick-terminal-position = bottom
 quick-terminal-screen = mouse
+quick-terminal-size = 25%,100%
 keybind = global:cmd+shift+equal=toggle_quick_terminal
 
 # Block cursor; stop shell integration from switching it to a bar at the prompt
