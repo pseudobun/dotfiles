@@ -81,6 +81,7 @@ wg_dump() {
         if (( nt )); then ok "wireguard ($nt tunnels from /etc/wireguard: $(ls "$dir" | sed 's/\.conf$//' | paste -sd, - | sed 's/,/, /g'))"; else skip "wireguard (no tunnels)"; return 1; fi
         return 0
     fi
+    printf '  %s  macOS asks for each tunnel: login password, then Always Allow%s\n' "$D" "$N"
     while IFS= read -r acct; do
         tun="${acct%: *}"
         mkdir -p "$dir" && chmod 700 "$dir"
@@ -99,7 +100,7 @@ wg_dump() {
 cmd_wireguard() {
     local out_dir="${1:-$HOME/Downloads}" out
     out="$out_dir/wireguard-tunnels-$(date +%Y%m%d).zip"
-    printf '\n  %sExporting WireGuard tunnels%s\n  %s  macOS asks for each tunnel: login password, then Always Allow%s\n\n' "$B" "$N" "$D" "$N"
+    printf '\n  %sExporting WireGuard tunnels%s\n\n' "$B" "$N"
     wg_dump "$WORK/wireguard" || exit 1
     rm -f "$out"; (cd "$WORK/wireguard" && zip -q -X "$out" ./*.conf) && chmod 600 "$out"
     printf '\n  %s✓ %s%s\n  %s  not encrypted: private keys inside — keep it only in the vault%s\n\n' "$G$B" "$out" "$N" "$D" "$N"
