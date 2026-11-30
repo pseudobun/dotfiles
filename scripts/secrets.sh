@@ -26,6 +26,7 @@
 #
 #  AGE_RECIPIENT=age1… (export) / AGE_IDENTITY=file (import) replace the passphrase
 #  with an age key: backup.sh uses it to export without a prompt.
+#  SECRETS_SKIP="gpg" leaves the GPG keys out (no passphrase prompts).
 # ============================================================================
 
 set -uo pipefail
@@ -114,7 +115,9 @@ cmd_export() {
     printf '\n  %sExporting secrets from %s%s\n\n' "$B" "$host" "$N"
 
     # gpg
-    if command -v gpg >/dev/null && gpg --list-secret-keys --with-colons 2>/dev/null | grep -q '^sec'; then
+    if [[ " ${SECRETS_SKIP:-} " == *" gpg "* ]]; then
+        skip "gpg (skipped: SECRETS_SKIP)"
+    elif command -v gpg >/dev/null && gpg --list-secret-keys --with-colons 2>/dev/null | grep -q '^sec'; then
         mkdir -p "$WORK/bundle/gpg"
         printf '  %s  gpg may ask for each key passphrase%s\n' "$D" "$N"
         local fprs
