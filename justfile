@@ -51,6 +51,6 @@ secrets-import file:
 secrets-list file:
     bash scripts/secrets.sh list {{file}}
 
-# Only the WireGuard app tunnels, as a plain zip of .conf files (for an encrypted vault).
+# Only the WireGuard tunnels (/etc/wireguard), as a plain zip of .conf files (for an encrypted vault).
 secrets-wireguard out_dir="~/Downloads":
     bash scripts/secrets.sh wireguard {{out_dir}}

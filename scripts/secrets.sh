@@ -14,8 +14,9 @@
 #    gpg      my secret keys, their public keys and ownertrust (no one else's keys)
 #    ssh      ~/.ssh (keys, config, known_hosts), without backups
 #    age      ~/Library/Application Support/sops/age/keys.txt
-#    wireguard  every tunnel of the WireGuard app (kept in the login keychain) as
-#             <name>.conf (macOS asks once per tunnel: login password, Always Allow)
+#    wireguard  the wg-quick tunnels in /etc/wireguard/<name>.conf (hop's WireGuard
+#             plugin; sudo asks once). Without /etc/wireguard: the WireGuard app's
+#             tunnels from the login keychain (macOS asks per tunnel, Always Allow)
 #    certs    personal certificates with their private keys from the login keychain,
 #             only those issued by CERT_ISSUERS (macOS asks once per private key:
 #             enter the login password, Always Allow)
@@ -62,9 +63,24 @@ stash() { # stash <src> <name-in-bundle>
     fi
 }
 
-# wg_dump <dir> — every WireGuard app tunnel from the login keychain into <dir>/<name>.conf
+# wg_dump <dir> — every wg-quick tunnel (/etc/wireguard), else every WireGuard app tunnel
+# from the login keychain, into <dir>/<name>.conf
 wg_dump() {
-    local dir="$1" acct tun nt=0
+    local dir="$1" acct tun nt=0 f
+    if compgen -G "/etc/wireguard/*.conf" >/dev/null; then
+        mkdir -p "$dir" && chmod 700 "$dir"
+        printf '  %s  sudo reads /etc/wireguard%s\n' "$D" "$N"
+        for f in /etc/wireguard/*.conf; do
+            # shellcheck disable=SC2024  # root reads, the copy stays the user's (600, private dir)
+            if sudo cat "$f" >"$dir/${f##*/}" && grep -q '^\[Interface\]' "$dir/${f##*/}"; then
+                chmod 600 "$dir/${f##*/}"; nt=$((nt + 1))
+            else
+                rm -f "$dir/${f##*/}"; warn "wireguard: ${f##*/} was not readable"
+            fi
+        done
+        if (( nt )); then ok "wireguard ($nt tunnels from /etc/wireguard: $(ls "$dir" | sed 's/\.conf$//' | paste -sd, - | sed 's/,/, /g'))"; else skip "wireguard (no tunnels)"; return 1; fi
+        return 0
+    fi
     while IFS= read -r acct; do
         tun="${acct%: *}"
         mkdir -p "$dir" && chmod 700 "$dir"
@@ -133,7 +149,7 @@ cmd_export() {
         skip "certs (no identities in the login keychain)"
     fi
 
-    # WireGuard app tunnels: the keychain holds each one as a wg-quick config
+    # WireGuard tunnels: /etc/wireguard (wg-quick), else the WireGuard app's keychain
     wg_dump "$WORK/bundle/wireguard"
 
     stash "$HOME/.ssh" "ssh"
@@ -201,10 +217,19 @@ cmd_import() {
         skip "gpg (not in the bundle)"
     fi
     if compgen -G "$WORK/bundle/wireguard/*.conf" >/dev/null; then
-        # the WireGuard app imports a zip of .conf files (File › Import Tunnel(s) from File)
-        local wg="$HOME/Desktop/wireguard-tunnels.zip"
-        (cd "$WORK/bundle/wireguard" && zip -q -X "$wg" ./*.conf) && chmod 600 "$wg"
-        warn "wireguard: import ~/Desktop/wireguard-tunnels.zip in the WireGuard app (File › Import Tunnel(s) from File), then delete it"
+        # wg-quick configs for hop's WireGuard plugin: root-owned, 600, existing ones kept aside
+        printf '  %s  sudo installs the tunnels into /etc/wireguard%s\n' "$D" "$N"
+        local f n=0 bak
+        bak="/etc/wireguard/backup-$(date +%Y%m%d%H%M%S)"
+        sudo install -d -m 755 -o root -g wheel /etc/wireguard
+        for f in "$WORK/bundle/wireguard/"*.conf; do
+            if sudo test -e "/etc/wireguard/${f##*/}"; then
+                sudo install -d -m 700 -o root -g wheel "$bak" && sudo mv "/etc/wireguard/${f##*/}" "$bak/"
+            fi
+            sudo install -m 600 -o root -g wheel "$f" /etc/wireguard/ && n=$((n + 1))
+        done
+        ok "wireguard ($n tunnels in /etc/wireguard)"
+        warn "wireguard: run 'hop wg helper install' to toggle them without a password"
     else
         skip "wireguard (not in the bundle)"
     fi
