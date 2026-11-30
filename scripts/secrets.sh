@@ -24,8 +24,8 @@
 #  The .env files (hop, tip) are in the repo as sops-encrypted *.enc;
 #  import decrypts them with the age key it just placed (scripts/env.sh).
 #
-#  Testing only: AGE_RECIPIENT=age1… (export) / AGE_IDENTITY=file (import)
-#  replace the passphrase prompt.
+#  AGE_RECIPIENT=age1… (export) / AGE_IDENTITY=file (import) replace the passphrase
+#  with an age key: backup.sh uses it to export without a prompt.
 # ============================================================================
 
 set -uo pipefail
@@ -164,10 +164,10 @@ cmd_export() {
     find "$WORK/bundle" -mindepth 1 -type d -empty -delete 2>/dev/null
     (cd "$WORK/bundle" && find . -type f | sort) >"$WORK/bundle/MANIFEST"
 
-    printf '\n  %s  choose a passphrase — you need it on the new machine%s\n' "$D" "$N"
     if [[ -n "${AGE_RECIPIENT:-}" ]]; then
         tar -C "$WORK/bundle" -czf - . | age -r "$AGE_RECIPIENT" -o "$out" || die "encryption failed"
     else
+        printf '\n  %s  choose a passphrase — you need it on the new machine%s\n' "$D" "$N"
         tar -C "$WORK/bundle" -czf - . | age -p -o "$out" || die "encryption failed"
     fi
     chmod 600 "$out"
