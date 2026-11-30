@@ -14,6 +14,7 @@
 #    gpg      my secret keys, their public keys and ownertrust (no one else's keys)
 #    ssh      ~/.ssh (keys, config, known_hosts), without backups
 #    age      ~/Library/Application Support/sops/age/keys.txt
+#    master_keys  ~/.master_keys (KeePass keyfiles)
 #    wireguard  the wg-quick tunnels in /etc/wireguard/<name>.conf (hop's WireGuard
 #             plugin; sudo asks once). Without /etc/wireguard: the WireGuard app's
 #             tunnels from the login keychain (macOS asks per tunnel, Always Allow)
@@ -160,6 +161,8 @@ cmd_export() {
     # no backups
     rm -f "$WORK/bundle/ssh/"*.bak* "$WORK/bundle/ssh/"*.old "$WORK/bundle/ssh/"*~ 2>/dev/null
     stash "$AGE_KEYS" "age/keys.txt"
+    # KeePass keyfiles (hop/.env: KEEPASS_*_KEY): the databases themselves are backed up elsewhere
+    stash "$HOME/.master_keys" "master_keys"
 
     # never carry sockets or agent junk
     find "$WORK/bundle" \( -type s -o -name '*.sock' \) -delete 2>/dev/null
@@ -209,6 +212,8 @@ cmd_import() {
         find "$HOME/.ssh" -type f \( -name '*.pub' -o -name 'known_hosts*' \) -exec chmod 644 {} \;
     fi
     place "age/keys.txt" "$AGE_KEYS" 600
+    place "master_keys" "$HOME/.master_keys" 700
+    [[ -d "$HOME/.master_keys" ]] && chmod 600 "$HOME/.master_keys/"* 2>/dev/null
 
     if [[ -f "$WORK/bundle/gpg/secret.asc" ]]; then
         command -v gpg >/dev/null || die "gpg is not installed — run the bootstrap's Homebrew step first"
