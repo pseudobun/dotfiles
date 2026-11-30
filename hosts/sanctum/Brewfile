@@ -322,6 +322,8 @@ brew "websocat"
 brew "wget"
 # Tools for the WireGuard secure network tunnel
 brew "wireguard-tools"
+# Userspace WireGuard for wg-quick on macOS (hop's WireGuard plugin)
+brew "wireguard-go"
 # Swift command-line tool to generate your Xcode project
 brew "xcodegen"
 # Tool for managing your YubiKey configuration
@@ -494,7 +496,6 @@ mas "Reeder", id: 6475002485
 mas "Reins", id: 6739738501
 mas "TestFlight", id: 899247664
 mas "The Unarchiver", id: 425424353
-mas "WireGuard", id: 1451685025
 mas "Xcode", id: 497799835
 go "github.com/OJ/gobuster/v3"
 go "golang.org/x/tools/gopls"
