@@ -8,7 +8,8 @@
 #  import <file>      unpack it on a new machine into the right places,
 #                     backing up anything that would be overwritten
 #  list <file>        show what a bundle holds (files, certificates, GPG keys)
-#  wireguard [dir]    only the WireGuard tunnels, as a plain zip (default ~/Downloads)
+#  gpg [dir]          only the GPG keys, as gpg-<host>-<date>.tar.gz.age (they rarely
+#                     change; backup.sh carries everything else on every run)
 #
 #  What travels:
 #    gpg      my secret keys, their public keys and ownertrust (no one else's keys)
@@ -27,7 +28,8 @@
 #
 #  AGE_RECIPIENT=age1… (export) / AGE_IDENTITY=file (import) replace the passphrase
 #  with an age key: backup.sh uses it to export without a prompt.
-#  SECRETS_SKIP="gpg" leaves the GPG keys out (no passphrase prompts).
+#  SECRETS_SKIP="gpg …" leaves parts out, SECRETS_ONLY="…" keeps only those
+#  (parts: gpg certs wireguard ssh age master_keys).
 # ============================================================================
 
 set -uo pipefail
@@ -53,6 +55,13 @@ command -v age >/dev/null || die "age is not installed (brew install age)"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/secrets.XXXXXX")" || die "mktemp failed"
 chmod 700 "$WORK"
 trap 'rm -rf "$WORK"' EXIT
+
+# want <part> — SECRETS_ONLY="a b" keeps only those parts, SECRETS_SKIP="a b" leaves those out
+want() {
+    if [[ -n "${SECRETS_ONLY:-}" && " $SECRETS_ONLY " != *" $1 "* ]]; then return 1; fi
+    if [[ " ${SECRETS_SKIP:-} " == *" $1 "* ]]; then skip "$1 (skipped)"; return 1; fi
+    return 0
+}
 
 stash() { # stash <src> <name-in-bundle>
     local src="$1" dst="$WORK/bundle/$2"
@@ -98,26 +107,16 @@ wg_dump() {
     if (( nt )); then ok "wireguard ($nt tunnels: $(ls "$dir" | sed 's/\.conf$//' | paste -sd, - | sed 's/,/, /g'))"; else skip "wireguard (no tunnels)"; return 1; fi
 }
 
-# wireguard [out-dir] — only the tunnels, as a plain zip (for an encrypted vault)
-cmd_wireguard() {
-    local out_dir="${1:-$HOME/Downloads}" out
-    out="$out_dir/wireguard-tunnels-$(date +%Y%m%d).zip"
-    printf '\n  %sExporting WireGuard tunnels%s\n\n' "$B" "$N"
-    wg_dump "$WORK/wireguard" || exit 1
-    rm -f "$out"; (cd "$WORK/wireguard" && zip -q -X "$out" ./*.conf) && chmod 600 "$out"
-    printf '\n  %s✓ %s%s\n  %s  not encrypted: private keys inside — keep it only in the vault%s\n\n' "$G$B" "$out" "$N" "$D" "$N"
-}
-
 cmd_export() {
     local out_dir="${1:-$HOME/Downloads}" host out
     host="$(scutil --get LocalHostName 2>/dev/null || hostname -s)"
-    out="$out_dir/secrets-$host-$(date +%Y%m%d).tar.gz.age"
+    out="$out_dir/${SECRETS_NAME:-secrets}-$host-$(date +%Y%m%d).tar.gz.age"
     mkdir -p "$WORK/bundle" "$out_dir" || die "cannot create $out_dir"
     printf '\n  %sExporting secrets from %s%s\n\n' "$B" "$host" "$N"
 
     # gpg
-    if [[ " ${SECRETS_SKIP:-} " == *" gpg "* ]]; then
-        skip "gpg (skipped: SECRETS_SKIP)"
+    if ! want gpg; then
+        :
     elif command -v gpg >/dev/null && gpg --list-secret-keys --with-colons 2>/dev/null | grep -q '^sec'; then
         mkdir -p "$WORK/bundle/gpg"
         printf '  %s  gpg may ask for each key passphrase%s\n' "$D" "$N"
@@ -135,7 +134,9 @@ cmd_export() {
 
     # certificates with private keys (.p12): iCloud Keychain does not carry them
     local login_kc="$HOME/Library/Keychains/login.keychain-db" pass names
-    if security find-identity 2>/dev/null | grep -qE '^ +[1-9][0-9]* identities found'; then
+    if ! want certs; then
+        :
+    elif security find-identity 2>/dev/null | grep -qE '^ +[1-9][0-9]* identities found'; then
         pass=$(openssl rand -hex 24)
         printf '  %s  macOS asks for each private key: login password, then Always Allow%s\n' "$D" "$N"
         if security export -k "$login_kc" -t identities -f pkcs12 -P "$pass" -o "$WORK/all.p12" >/dev/null 2>&1; then
@@ -155,14 +156,16 @@ cmd_export() {
     fi
 
     # WireGuard tunnels: /etc/wireguard (wg-quick), else the WireGuard app's keychain
-    wg_dump "$WORK/bundle/wireguard"
+    want wireguard && wg_dump "$WORK/bundle/wireguard"
 
-    stash "$HOME/.ssh" "ssh"
-    # no backups
-    rm -f "$WORK/bundle/ssh/"*.bak* "$WORK/bundle/ssh/"*.old "$WORK/bundle/ssh/"*~ 2>/dev/null
-    stash "$AGE_KEYS" "age/keys.txt"
+    if want ssh; then
+        stash "$HOME/.ssh" "ssh"
+        # no backups
+        rm -f "$WORK/bundle/ssh/"*.bak* "$WORK/bundle/ssh/"*.old "$WORK/bundle/ssh/"*~ 2>/dev/null
+    fi
+    want age && stash "$AGE_KEYS" "age/keys.txt"
     # KeePass keyfiles (hop/.env: KEEPASS_*_KEY): the databases themselves are backed up elsewhere
-    stash "$HOME/.master_keys" "master_keys"
+    want master_keys && stash "$HOME/.master_keys" "master_keys"
 
     # never carry sockets or agent junk
     find "$WORK/bundle" \( -type s -o -name '*.sock' \) -delete 2>/dev/null
@@ -303,7 +306,7 @@ cmd_list() {
 case "${1:-}" in
     export) shift; cmd_export "$@" ;;
     list)   shift; cmd_list "$@" ;;
-    wireguard) shift; cmd_wireguard "$@" ;;
+    gpg)    shift; SECRETS_ONLY=gpg SECRETS_NAME=gpg cmd_export "$@" ;;
     import) shift; cmd_import "$@" ;;
     *) sed -n '3,27p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac

@@ -51,6 +51,6 @@ secrets-import file:
 secrets-list file:
     bash scripts/secrets.sh list {{file}}
 
-# Only the WireGuard tunnels (/etc/wireguard), as a plain zip of .conf files (for an encrypted vault).
-secrets-wireguard out_dir="~/Downloads":
-    bash scripts/secrets.sh wireguard {{out_dir}}
+# Only the GPG keys, encrypted to the sops age key (backup.sh carries every other secret on each run).
+secrets-gpg out_dir="~/Downloads":
+    AGE_RECIPIENT=age16td0lf6gaycxwef5ga3yhkjxrrcmptrcu25g4s9zg5wcm0qzf4uqdj94pf bash scripts/secrets.sh gpg {{out_dir}}
