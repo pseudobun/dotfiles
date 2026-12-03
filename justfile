@@ -1,6 +1,6 @@
-# Encrypt backup.sh (age) and the .env files (sops: hop/.env, hop/snippets.json5, tip/.env) into their .enc copies.
+# Encrypt backup.sh (age, to the post-quantum recipient in age-recipient.txt) and the .env files (sops: hop/.env, hop/snippets.json5, tip/.env) into their .enc copies.
 encrypt:
-    [ ! -f backup.sh ] || age -r age16td0lf6gaycxwef5ga3yhkjxrrcmptrcu25g4s9zg5wcm0qzf4uqdj94pf -o backup.sh.enc backup.sh
+    [ ! -f backup.sh ] || age -R age-recipient.txt -o backup.sh.enc backup.sh
     bash scripts/env.sh encrypt
 
 # Decrypt backup.sh and the .env files from their .enc copies (needs the age key).
@@ -51,6 +51,6 @@ secrets-import file:
 secrets-list file:
     bash scripts/secrets.sh list {{file}}
 
-# Only the GPG keys, encrypted to the sops age key (backup.sh carries every other secret on each run).
+# Only the GPG keys, encrypted to the post-quantum age key in age-recipient.txt (backup.sh carries every other secret on each run).
 secrets-gpg out_dir="~/Downloads":
-    AGE_RECIPIENT=age16td0lf6gaycxwef5ga3yhkjxrrcmptrcu25g4s9zg5wcm0qzf4uqdj94pf bash scripts/secrets.sh gpg {{out_dir}}
+    AGE_RECIPIENT="$(cat age-recipient.txt)" bash scripts/secrets.sh gpg {{out_dir}}

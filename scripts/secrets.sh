@@ -26,7 +26,7 @@
 #  The .env files (hop, tip) are in the repo as sops-encrypted *.enc;
 #  import decrypts them with the age key it just placed (scripts/env.sh).
 #
-#  AGE_RECIPIENT=age1… (export) / AGE_IDENTITY=file (import) replace the passphrase
+#  AGE_RECIPIENT=age1… (export; the post-quantum key in age-recipient.txt) / AGE_IDENTITY=file (import) replace the passphrase
 #  with an age key: backup.sh uses it to export without a prompt.
 #  SECRETS_SKIP="gpg …" leaves parts out, SECRETS_ONLY="…" keeps only those
 #  (parts: gpg certs wireguard ssh age master_keys).

@@ -61,7 +61,8 @@ Their configs are linked from here: `paw/` → `~/.config/paw`, `hop/` → `~/.c
 ## Secrets
 
 `.env` files are never committed — only their sops-encrypted copies (`hop/.env.enc`,
-`tip/.env.enc`, age recipient in `.sops.yaml`).
+`tip/.env.enc`, age recipient in `.sops.yaml`; `backup.sh.enc` and `just secrets-gpg` use
+the same post-quantum recipient from `age-recipient.txt`).
 
 * `just decrypt` / `just encrypt` — `.enc` ↔ plain file (needs the age key)
 * `just edit-env hop/.env` — edit the encrypted file in place
