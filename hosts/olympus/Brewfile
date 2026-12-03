@@ -89,6 +89,8 @@ brew "nmap"
 brew "node_exporter"
 # General-purpose speech recognition model
 brew "openai-whisper"
+# OpenBSD freely-licensed SSH connectivity tools (10.6+: PQ ssh-mldsa44-ed25519 keys)
+brew "openssh"
 # Provides a software solution to manage, store, and distribute sensitive data
 brew "openbao"
 # Spec-driven development workflow for AI coding assistants
