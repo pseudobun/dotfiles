@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>KeepAlive</key>
+	<true/>
+	<key>Label</key>
+	<string>cloud.bunnys.sshd-pq</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/opt/homebrew/opt/openssh/sbin/sshd</string>
+		<string>-D</string>
+		<string>-f</string>
+		<string>/etc/ssh/pq/sshd_config</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>StandardErrorPath</key>
+	<string>/var/log/sshd-pq.log</string>
+</dict>
+</plist>

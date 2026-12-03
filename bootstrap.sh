@@ -1164,6 +1164,31 @@ step_apps() {
 }
 
 # olympus: the always-on box — power settings, its service repos, LaunchAgents, cron jobs, Docker.
+# Homebrew OpenSSH sshd as a LaunchDaemon, PQ-only (ML-KEM + ssh-mldsa44-ed25519).
+# macOS's own sshd (10.5) only knows the experimental key name, so Remote Login is
+# switched off. The host key is new on every install: clients must re-pin it.
+setup_pq_sshd() {
+    local src="$dotfiles_path/hosts/olympus/sshd" sshd="/opt/homebrew/opt/openssh/sbin/sshd"
+    local daemon=/Library/LaunchDaemons/cloud.bunnys.sshd-pq.plist key=/etc/ssh/pq/ssh_host_mldsa44_ed25519_key
+    if [[ ! -x $sshd ]]; then warn "Homebrew openssh missing (brew \"openssh\"), sshd not set up"; return; fi
+    sudo install -d -m 755 -o root -g wheel /etc/ssh/pq
+    sudo install -m 644 -o root -g wheel "$src/sshd_config" /etc/ssh/pq/sshd_config
+    [[ -f $key ]] || sudo /opt/homebrew/opt/openssh/bin/ssh-keygen -q -t mldsa44-ed25519 -N '' -C "$HOST" -f "$key"
+    if ! sudo "$sshd" -t -f /etc/ssh/pq/sshd_config >>"$LOG" 2>&1; then warn "sshd config check failed"; return; fi
+    sudo launchctl disable system/com.openssh.sshd
+    sudo launchctl bootout system/com.openssh.sshd 2>/dev/null || true
+    sudo install -m 644 -o root -g wheel "$src/cloud.bunnys.sshd-pq.plist" "$daemon"
+    sudo launchctl bootout system "$daemon" 2>/dev/null || true
+    if sudo launchctl bootstrap system "$daemon" 2>>"$LOG"; then
+        success "PQ sshd (host key $(ssh-keygen -lf "$key.pub" | awk '{print $2}'))"
+    else
+        warn "PQ sshd did not load"
+    fi
+    [[ -s "$HOME/.ssh/authorized_keys" ]] \
+        || followup "Add sanctum's ~/.ssh/olympus_mldsa44.pub to ~/.ssh/authorized_keys on olympus"
+    followup "On sanctum: re-pin olympus's new PQ host key in ~/.ssh/known_hosts (ssh-keyscan -t ssh-mldsa44-ed25519 192.168.1.180, compare fingerprint)"
+}
+
 step_server() {
     if [[ $HOST != olympus ]]; then note "olympus only"; return 2; fi
     if ! ask_yes_no "Set up the olympus services (power, repos, LaunchAgents, cron, Docker)?"; then return 2; fi
@@ -1175,6 +1200,10 @@ step_server() {
         else
             warn "pmset failed"
         fi
+    fi
+
+    if ask_yes_no "Post-quantum sshd (Homebrew OpenSSH instead of Remote Login)?"; then
+        setup_pq_sshd
     fi
 
     while IFS= read -r repo; do

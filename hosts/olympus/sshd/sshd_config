@@ -1,0 +1,18 @@
+# Homebrew OpenSSH sshd (PQ-only), replaces macOS Remote Login.
+# Installed to /etc/ssh/pq/sshd_config by bootstrap.sh (step server);
+# LaunchDaemon: /Library/LaunchDaemons/cloud.bunnys.sshd-pq.plist
+# Clients need OpenSSH >= 10.6 and an ssh-mldsa44-ed25519 key.
+Port 22
+HostKey /etc/ssh/pq/ssh_host_mldsa44_ed25519_key
+KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512
+HostKeyAlgorithms ssh-mldsa44-ed25519
+PubkeyAcceptedAlgorithms ssh-mldsa44-ed25519
+AuthenticationMethods publickey
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+AllowUsers pseudobun
+AuthorizedKeysFile .ssh/authorized_keys
+UsePAM yes
+AcceptEnv LANG LC_*
+Subsystem sftp /opt/homebrew/opt/openssh/libexec/sftp-server
