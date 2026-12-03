@@ -546,19 +546,19 @@ step_gpg() {
 
 step_ssh() {
     # The secrets bundle (step secrets) normally brings the key; don't offer to replace it.
-    if [[ -f ~/.ssh/id_ed25519 ]]; then
-        success "~/.ssh/id_ed25519 is in place"
+    if [[ -f ~/.ssh/github_ed25519 ]]; then
+        success "~/.ssh/github_ed25519 is in place"
         return 0
     fi
     if ! ask_yes_no "Set up an SSH key?" "n"; then
-        [[ -f ~/.ssh/id_ed25519 ]] || followup "No ~/.ssh/id_ed25519 — create or restore an SSH key"
+        [[ -f ~/.ssh/github_ed25519 ]] || followup "No ~/.ssh/github_ed25519 — create or restore an SSH key"
         return 2
     fi
     local key="" email priv pub
     mkdir -p ~/.ssh && chmod 700 ~/.ssh
     if ask_yes_no "Generate a new ed25519 key?"; then
         email=$(ask_input "Email for the key" "urbanfoundit@gmail.com")
-        key=$(ask_input "Key file" "$HOME/.ssh/id_ed25519")
+        key=$(ask_input "Key file" "$HOME/.ssh/github_ed25519")
         if [[ -f "$key" ]] && ! ask_yes_no "$key exists — overwrite?" "n"; then
             info "keeping the existing key"
         else
