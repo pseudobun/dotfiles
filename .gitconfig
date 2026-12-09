@@ -4,6 +4,10 @@
 	signingkey = 3C6FB610DBED15600E8FAEB4389F01C7E97E0262
 [commit]
 	gpgSign = true
+# Homebrew OpenSSH: Apple's /usr/bin/ssh rejects the ML-DSA options in ~/.ssh/config, so git over
+# SSH would fail (and fall back to HTTPS without ML-KEM) wherever /usr/bin comes first in PATH.
+[core]
+	sshCommand = /opt/homebrew/bin/ssh
 [credential]
 	helper = osxkeychain
 # GitHub over HTTPS through the gh login (the vault repo and agents push this way)
