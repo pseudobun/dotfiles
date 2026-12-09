@@ -1,0 +1,7 @@
+# Login profile for zsh and bash (~/.zprofile and ~/.bash_profile link here; fish has its own).
+# macOS path_helper puts /usr/bin first, so Apple's OpenSSH 10.5 would win over Homebrew's: it rejects
+# the ML-DSA options in ~/.ssh/config, and `ssh host 'bash -lc …'` would lose post-quantum ssh.
+eval "$(/opt/homebrew/bin/brew shellenv)"
+PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
+export PATH
+[ -f "$HOME/.profile" ] && . "$HOME/.profile"

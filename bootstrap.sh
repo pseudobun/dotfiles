@@ -672,6 +672,8 @@ step_links() {
     link_each "$d/fish/conf.d"         "$HOME/.config/fish/conf.d"              "fish conf.d"
     link_each "$d/fish/completions"    "$HOME/.config/fish/completions"         "fish completions"
     link "$d/zsh/zshrc"                "$HOME/.zshrc"                           ".zshrc (mirror of the fish setup)"
+    link "$d/shell/profile"            "$HOME/.zprofile"                        ".zprofile (Homebrew before /usr/bin)"
+    link "$d/shell/profile"            "$HOME/.bash_profile"                    ".bash_profile (same)"
 
     if [[ $HOST == olympus ]]; then
         mkdir -p "$HOME/repos"
