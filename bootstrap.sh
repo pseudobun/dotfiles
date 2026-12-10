@@ -698,9 +698,10 @@ step_links() {
 
     # brew-refresh: hourly `brew outdated` for tip's brew item
     # shell-env: SHELL=fish for GUI apps (T3 Code terminals and agents, editors)
+    # whoami: http://127.0.0.1:47999 names this Mac, so an agent can tell which browser is which
     local agent plist
     mkdir -p "$HOME/Library/LaunchAgents"
-    for agent in sh.pseudobun.brew-refresh sh.pseudobun.shell-env; do
+    for agent in sh.pseudobun.brew-refresh sh.pseudobun.shell-env sh.pseudobun.whoami; do
         plist="$HOME/Library/LaunchAgents/$agent.plist"
         cp "$d/launchd/$agent.plist" "$plist"
         launchctl bootout "gui/$(id -u)/$agent" 2>/dev/null || true
