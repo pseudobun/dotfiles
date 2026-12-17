@@ -697,7 +697,7 @@ step_links() {
     fi
 
     # brew-refresh: hourly `brew outdated` for tip's brew item
-    # shell-env: SHELL=fish for GUI apps (T3 Code terminals and agents, editors)
+    # shell-env: SHELL=fish for GUI apps (T3 Code, Orca, editors); Orca SSH via Homebrew OpenSSH (PQ keys)
     # whoami: http://127.0.0.1:47999 names this Mac, so an agent can tell which browser is which
     local agent plist
     mkdir -p "$HOME/Library/LaunchAgents"

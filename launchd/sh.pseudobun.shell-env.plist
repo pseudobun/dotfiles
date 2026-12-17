@@ -1,17 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- GUI apps (T3 Code, Ghostty, editors) read SHELL from launchd, which says /bin/zsh;
-     this makes it fish for everything started after login. -->
+<!-- Environment for GUI apps started after login:
+     - SHELL: launchd says /bin/zsh; make it fish (T3 Code, Orca, Ghostty, editors).
+     - ORCA_SSH_*: Orca's built-in ssh2 cannot parse PQ keys (ssh-mldsa44-ed25519), and macOS
+       /usr/bin/ssh rejects that key type name in ~/.ssh/config; force Orca onto Homebrew OpenSSH. -->
 <plist version="1.0">
 <dict>
     <key>Label</key>
     <string>sh.pseudobun.shell-env</string>
     <key>ProgramArguments</key>
     <array>
-        <string>/bin/launchctl</string>
-        <string>setenv</string>
-        <string>SHELL</string>
-        <string>/opt/homebrew/bin/fish</string>
+        <string>/bin/sh</string>
+        <string>-c</string>
+        <string>launchctl setenv SHELL /opt/homebrew/bin/fish; launchctl setenv ORCA_SSH_FORCE_SYSTEM_TRANSPORT 1; launchctl setenv ORCA_SYSTEM_SSH_PATH /opt/homebrew/bin/ssh</string>
     </array>
     <key>RunAtLoad</key>
     <true/>
