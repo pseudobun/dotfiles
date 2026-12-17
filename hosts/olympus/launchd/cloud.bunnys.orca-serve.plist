@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Headless Orca server (no desktop window), like the T3 Code service. Clients on sanctum pair to it
+  (Settings → Remote Orca Servers, `orca pair` here). Port 6768, advertised on the LAN address.
+  The desktop Orca app must stay closed on olympus: only one Orca can serve a profile.
+  Log: ~/Library/Logs/orca-serve.log
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>cloud.bunnys.orca-serve</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Applications/Orca.app/Contents/Resources/bin/orca</string>
+    <string>serve</string>
+    <string>--port</string>
+    <string>6768</string>
+    <string>--pairing-address</string>
+    <string>192.168.1.180</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/Users/pseudobun/.local/bin:/Users/pseudobun/.local/share/fnm/aliases/default/bin:/Users/pseudobun/Library/pnpm:/Users/pseudobun/.cargo/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>SHELL</key>
+    <string>/opt/homebrew/bin/fish</string>
+    <key>ORCA_SSH_FORCE_SYSTEM_TRANSPORT</key>
+    <string>1</string>
+    <key>ORCA_SYSTEM_SSH_PATH</key>
+    <string>/opt/homebrew/bin/ssh</string>
+  </dict>
+  <key>WorkingDirectory</key>
+  <string>/Users/pseudobun</string>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+  <key>ProcessType</key>
+  <string>Interactive</string>
+  <key>StandardOutPath</key>
+  <string>/Users/pseudobun/Library/Logs/orca-serve.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/pseudobun/Library/Logs/orca-serve.log</string>
+</dict>
+</plist>
