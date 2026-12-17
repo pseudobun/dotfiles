@@ -33,6 +33,8 @@ brew "cocoapods"
 brew "cosign"
 # Tool for interacting with remote images and registries
 brew "crane"
+# Securely send files between computers (E2E, relay)
+brew "croc"
 # USB programmer
 brew "dfu-util"
 # Image format providing lossless and lossy compression for web images

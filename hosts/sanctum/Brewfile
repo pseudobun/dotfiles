@@ -70,6 +70,8 @@ brew "composer"
 brew "cosign"
 # Tool for interacting with remote images and registries
 brew "crane"
+# Securely send files between computers (E2E, relay)
+brew "croc"
 # Top-like interface for container metrics
 brew "ctop"
 # Lightweight DNS forwarder and DHCP server
