@@ -159,13 +159,19 @@ cask "chatgpt"
 cask "claude"
 # OpenAI's coding agent that runs in your terminal
 cask "codex"
+# Multi-platform transparent client-side encryption of your files in the cloud
+cask "cryptomator"
 cask "font-sf-mono-nerd-font-ligaturized"
 # 3D parametric modeller
 cask "freecad"
+# Kext-less implementation of FUSE (for Cryptomator)
+cask "fuse-t"
 # Terminal emulator that uses platform-native UI and GPU acceleration
 cask "ghostty"
 # 2D and 3D game engine
 cask "godot"
+# Client for the Google Drive storage service
+cask "google-drive"
 # Electronics design automation suite
 cask "kicad"
 # Reverse proxy, secure introspectable tunnels to localhost
