@@ -368,8 +368,6 @@ cask "adobe-creative-cloud"
 cask "aldente"
 # Application uninstaller
 cask "appcleaner"
-# Tool to flash OS images to SD cards & USB drives
-cask "balenaetcher"
 # 3D model slicing software for 3D printers, maintained by Bambu Lab
 cask "bambu-studio"
 # 3D creation suite
@@ -396,6 +394,10 @@ cask "discord"
 cask "docker-desktop"
 # GUI application for installing and managing ESP-IDF development environment
 cask "espressif/eim/eim-gui"
+# Tool to flash OS images to SD cards & USB drives
+cask "etcher"
+# VPN client for secure and private internet access
+cask "expressvpn"
 # Per-application volume mixer, equalizer, and audio router
 cask "finetune"
 cask "font-geist-mono-nerd-font"
@@ -423,6 +425,8 @@ cask "pseudobun/tap/hop@beta", trusted: true
 cask "iina"
 # JetBrains tools manager
 cask "jetbrains-toolbox"
+# Desktop client for JLCPCB quoting, ordering and order tracking
+cask "jlcone"
 # Password manager app
 cask "keepassxc"
 # Blocks all Keyboard and TouchBar input
@@ -437,6 +441,8 @@ cask "libreoffice"
 cask "localsend"
 # File system integration
 cask "macfuse"
+# VR development tool
+cask "meta-vr-developer-hub"
 # Provides updates to various Microsoft products
 cask "microsoft-auto-update"
 # Word processor
